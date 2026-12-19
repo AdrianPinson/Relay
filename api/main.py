@@ -48,6 +48,7 @@ def dashboard(user: str = Depends(owner)):
                 """SELECT count(*) AS total,count(*) FILTER(WHERE status='done') AS done,
           count(*) FILTER(WHERE status='running') AS running,count(*) FILTER(WHERE status='dead') AS dead,
           count(*) FILTER(WHERE status in ('queued','retrying')) AS waiting,
+          count(*) FILTER(WHERE status='retrying') AS retrying,
           coalesce(extract(epoch from now()-min(next_run) FILTER(WHERE status='queued')),0) AS age,
           (SELECT count(*) FROM workers WHERE seen>now()-interval '8 seconds') AS workers
           FROM jobs WHERE owner=:owner""",

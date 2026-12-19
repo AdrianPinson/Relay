@@ -102,6 +102,9 @@ def test_dead_and_manual_retry():
     for i in range(3):
         execute(claim("test", job), broken)
         assert sql("SELECT failures FROM jobs")[0][0] == i + 1
+        with TestClient(app) as client:
+            stats = client.get("/jobs", headers=headers).json()["stats"]
+            assert stats["retrying"] == stats["waiting"] == int(i < 2)
         sql("UPDATE jobs SET next_run=now()")
         recover()
     assert not claim("test")

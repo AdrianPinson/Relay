@@ -12,7 +12,9 @@ import {
   Pause,
   Play,
   X,
-  ChevronRight,
+  ArrowUpRight,
+  Timer,
+  RotateCw,
   KeyRound,
   Inbox,
 } from "lucide-react";
@@ -43,6 +45,7 @@ type Board = {
   stats: {
     total: number;
     waiting: number;
+    retrying: number;
     running: number;
     done: number;
     dead: number;
@@ -103,7 +106,7 @@ function App() {
     async function read() {
       try {
         const b: Board = await request("/jobs");
-        const id = selected || b.jobs[0]?.id;
+        const id = modal === "Job details" ? selected : "";
         const d = id ? await request("/jobs/" + id) : undefined;
         if (active) {
           setBoard(b);
@@ -122,7 +125,7 @@ function App() {
       active = false;
       clearTimeout(timer);
     };
-  }, [token, selected, paused, rev]);
+  }, [token, selected, paused, rev, modal === "Job details"]);
   useEffect(() => {
     warn("");
     if (modal) dialog.current?.showModal();
@@ -137,6 +140,9 @@ function App() {
       setDetails(undefined);
       select("");
       setToken(next);
+      time("");
+      filter("");
+      setStatus("all");
       show("");
       refresh((v) => v + 1);
       return;
@@ -166,10 +172,13 @@ function App() {
       send(false);
     }
   }
-  async function retry() {
+  async function retry(id: string) {
     send(true);
     try {
-      await request("/jobs/" + details?.id + "/retry", {});
+      await request("/jobs/" + id + "/retry", {});
+      select(id);
+      filter("");
+      setStatus("all");
       pause(false);
       refresh((v) => v + 1);
     } catch (e) {
@@ -186,41 +195,92 @@ function App() {
       (j.key + " " + j.id).toLowerCase().includes(search.toLowerCase()),
   );
   const cards = [
-    ["Waiting", stats?.waiting, Clock3, "amber"],
-    ["Running", stats?.running, Activity, "blue"],
-    ["Completed", stats?.done, CheckCircle2, "green"],
-    ["Dead", stats?.dead, CircleAlert, "red"],
+    ["Active workers", stats?.workers, Server],
+    [
+      "Oldest queued",
+      stats ? Math.max(0, Math.floor(stats.age)) + " s" : undefined,
+      Timer,
+    ],
+    ["Retrying", stats?.retrying, RotateCw],
+    ["Completed", stats?.done, CheckCircle2],
   ] as const;
+  const lanes = [
+    ["Queued", "queued", Clock3, "Queue empty"],
+    ["Running", "running", Activity, "No jobs running"],
+    ["Needs attention", "retrying", CircleAlert, "All clear"],
+    ["Done", "done", CheckCircle2, "No completed jobs"],
+  ] as const;
+  const filtered = status !== "all" || !!search;
   return (
     <>
       <header>
         <div className="wrap">
           <strong>
-            <Layers /> Relay
+            <Layers size={27} /> Relay
           </strong>
-          <span className="crumb">Order processing</span>
-          <button className="auth" onClick={() => show("Workspace token")}>
-            <KeyRound size={16} /> Workspace token
+          <span className="crumb">Local workspace</span>
+          <span
+            className={
+              "connection " +
+              (error ? "dead" : paused || !stamp ? "queued" : "done")
+            }
+          >
+            <i />
+            {error
+              ? "Disconnected"
+              : paused
+                ? "Paused"
+                : stamp
+                  ? "Live"
+                  : "Connecting"}
+          </span>
+          <time>{stamp}</time>
+          <button onClick={() => pause(!paused)}>
+            {paused ? <Play size={14} /> : <Pause size={14} />}
+            {paused ? "Resume" : "Pause"}
+          </button>
+          <button
+            className="auth"
+            aria-label="Workspace token"
+            title="Workspace token"
+            onClick={() => show("Workspace token")}
+          >
+            <KeyRound size={18} />
           </button>
         </div>
       </header>
       <main className="wrap">
         <div className="heading">
-          <div>
-            <h1>Job overview</h1>
-            <div className="meta">
-              <span>
-                <Server size={15} />
-                {stats?.workers ?? "–"} active{" "}
-                {stats?.workers === 1 ? "worker" : "workers"}
-              </span>
-              <span>
-                Oldest queued · {stats ? Math.floor(stats.age) + "s" : "–"}
-              </span>
-            </div>
+          <h1>Queue board</h1>
+          <div className="tools">
+            <label>
+              <Search size={16} />
+              <input
+                type="search"
+                aria-label="Search recent jobs"
+                placeholder="Search jobs"
+                value={search}
+                onChange={(e) => filter(e.target.value)}
+              />
+            </label>
+            <select
+              aria-label="Filter status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              {["all", "queued", "running", "retrying", "dead", "done"].map(
+                (s) => (
+                  <option key={s} value={s}>
+                    {s === "all"
+                      ? "All statuses"
+                      : s[0].toUpperCase() + s.slice(1)}
+                  </option>
+                ),
+              )}
+            </select>
           </div>
           <button className="primary" onClick={() => show("Submit batch")}>
-            <Plus size={18} /> Submit batch
+            <Plus size={17} /> Submit batch
           </button>
         </div>
         {error && (
@@ -228,109 +288,129 @@ function App() {
             {error} <button onClick={() => refresh((v) => v + 1)}>Retry</button>
           </p>
         )}
-        <section className="metrics">
-          {cards.map(([label, value, Icon, tone]) => (
-            <div key={label}>
-              <span>
-                <Icon className={tone} size={18} />
-                {label}
-              </span>
+        <section className="metrics" aria-label="Workspace totals">
+          {cards.map(([title, value, Icon]) => (
+            <div key={title}>
+              <Icon size={17} />
+              {title}
               <b>{value?.toLocaleString() ?? "–"}</b>
             </div>
           ))}
         </section>
-        <div className="grid">
-          <section>
-            <div className="bar">
-              <h2>Recent jobs</h2>
-              <button className="subtle" onClick={() => pause(!paused)}>
-                {paused ? <Play size={14} /> : <Pause size={14} />}
-                {error
-                  ? "Disconnected"
-                  : paused
-                    ? "Paused"
-                    : stamp
-                      ? "Updated " + stamp
-                      : "Connecting"}
-              </button>
-            </div>
-            <div className="tools">
-              <label>
-                <Search size={17} />
-                <input
-                  type="search"
-                  aria-label="Search recent jobs"
-                  placeholder="Search"
-                  value={search}
-                  onChange={(e) => filter(e.target.value)}
-                />
-              </label>
-              <select
-                aria-label="Filter status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
+        {board && !rows.length && (
+          <div className="empty">
+            <Inbox />
+            <h3>{filtered ? "No matching jobs" : "No jobs yet"}</h3>
+            {filtered ? (
+              <button
+                onClick={() => {
+                  filter("");
+                  setStatus("all");
+                }}
               >
-                {["all", "queued", "retrying", "running", "done", "dead"].map(
-                  (s) => (
-                    <option key={s} value={s}>
-                      {s === "all" ? "All statuses" : s}
-                    </option>
-                  ),
-                )}
-              </select>
-            </div>
-            <div className="row labels">
-              <span>Batch key</span>
-              <span>Status</span>
-              <span>Orders</span>
-              <span>Submitted</span>
-            </div>
-            <div className="list">
-              {rows.map((j) => (
-                <button
-                  key={j.id}
-                  className="row"
-                  aria-pressed={j.id === details?.id}
-                  onClick={() => {
-                    select(j.id);
-                    if (innerWidth < 860) show("Job details");
-                  }}
-                >
-                  <code>{j.key}</code>
-                  <span className={"status " + j.status}>{j.status}</span>
-                  <span>{j.size}</span>
-                  <span>{clock(j.created)}</span>
-                  <ChevronRight size={15} />
-                </button>
-              ))}
-              {!rows.length && (
-                <div className="empty">
-                  <Inbox />
-                  <h3>
+                Clear filters
+              </button>
+            ) : (
+              "Submit an order batch to start."
+            )}
+          </div>
+        )}
+        <div className="lanes">
+          {lanes.map(([title, tone, Icon, emptyLabel]) => {
+            const lane = rows.filter(
+              (j) =>
+                j.status === tone ||
+                (tone === "retrying" && j.status === "dead"),
+            );
+            return (
+              <section key={tone} aria-label={title} className="lane">
+                <h2>
+                  <i className={tone} />
+                  {title}
+                  <span>{lane.length}</span>
+                </h2>
+                {!lane.length && (
+                  <div className="placeholder">
+                    <Icon size={18} />
                     {!board
-                      ? "Waiting for data"
-                      : jobs.length
+                      ? error
+                        ? "Unavailable"
+                        : "Loading…"
+                      : filtered
                         ? "No matches"
-                        : "No jobs yet"}
-                  </h3>
-                  {board &&
-                    (jobs.length
-                      ? "Try another filter."
-                      : "Submit an order batch to start.")}
-                </div>
-              )}
-            </div>
-            <footer>{rows.length} shown · Latest 100 jobs</footer>
-          </section>
-          <section className="detail">
-            <div className="bar">
-              <h2>Job details</h2>
-            </div>
-            <Panel job={details} retry={retry} busy={sending} />
-          </section>
+                        : emptyLabel}
+                  </div>
+                )}
+                {lane.map((j) => {
+                  const elapsed = duration(j.created, j.finished);
+                  const caption =
+                    j.status === "done"
+                      ? (j.generation > 1 ? "Recovered in " : "Completed in ") +
+                        elapsed
+                      : j.status === "queued"
+                        ? "Queued at " + clock(j.created)
+                        : j.status === "running"
+                          ? "Running · " + elapsed + " elapsed"
+                          : (j.status === "dead" ? "Dead" : "Retrying") +
+                            (j.error ? " · " + j.error : "");
+                  return (
+                    <article
+                      key={j.id}
+                      className={j.id === selected ? "selected" : ""}
+                    >
+                      <button
+                        className="ticket"
+                        onClick={() => {
+                          select(j.id);
+                          show("Job details");
+                        }}
+                      >
+                        <span className="name">
+                          <code title={j.key}>{j.key}</code>
+                          <ArrowUpRight size={16} />
+                        </span>
+                        <span className="info">
+                          {j.size} order{j.size === 1 ? "" : "s"}　·　
+                          {j.generation || "No"} attempt
+                          {j.generation === 1 ? "" : "s"}
+                        </span>
+                        <span className={"caption " + j.status}>
+                          <Icon size={15} />
+                          {caption}
+                        </span>
+                      </button>
+                      {j.status === "dead" && (
+                        <button
+                          className="retry"
+                          disabled={sending}
+                          onClick={() => retry(j.id)}
+                        >
+                          <RotateCw size={14} /> Retry job
+                        </button>
+                      )}
+                    </article>
+                  );
+                })}
+              </section>
+            );
+          })}
         </div>
+        <footer>
+          <span>
+            {rows.length} shown · {stats?.total.toLocaleString() ?? "–"} total ·{" "}
+            {stats?.dead ?? "–"} dead
+          </span>
+          <span>
+            {paused
+              ? "Paused"
+              : error
+                ? "Disconnected"
+                : "Refresh every 2 seconds"}{" "}
+            · Latest 100 jobs
+          </span>
+        </footer>
       </main>
-      <dialog ref={dialog} onCancel={() => show("")}>
+      <dialog aria-label={modal} ref={dialog} onCancel={() => show("")}>
         <div className="bar">
           <h2>{modal}</h2>
           <button aria-label="Close" onClick={() => show("")}>
@@ -338,11 +418,15 @@ function App() {
           </button>
         </div>
         {modal === "Job details" ? (
-          <Panel
-            job={details?.id === selected ? details : undefined}
-            retry={retry}
-            busy={sending}
-          />
+          <>
+            {" "}
+            {error && <p role="alert">{error}</p>}
+            <Panel
+              job={details?.id === selected ? details : undefined}
+              retry={() => retry(selected)}
+              busy={sending}
+            />
+          </>
         ) : (
           modal && (
             <form
@@ -408,12 +492,7 @@ function Panel({
   retry: () => void;
   busy: boolean;
 }) {
-  if (!j)
-    return (
-      <div className="empty">
-        Select a job to inspect its attempts and result.
-      </div>
-    );
+  if (!j) return <div className="empty">Loading job details…</div>;
   return (
     <div className="panel">
       <div className="bar">
