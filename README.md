@@ -23,6 +23,16 @@ docker compose down
 
 Stopping retains the volumes. Only use `docker compose down -v` if you intend to erase this project's local database and stream.
 
+## Interactive recovery simulation
+
+Choose **Simulation** on the queue board or open [the walkthrough](http://127.0.0.1:8000/Relay-Simulation.html). The browser models one ten-order batch with accelerated timing. It never sends jobs or stops workers. Live jobs continue independently.
+
+1. Choose **Before commit** and click **Crash Worker A**. Watch the lease expire and a replacement finish attempt 2.
+2. Choose **After commit** and trigger the crash again. The first result survives. Worker B acknowledges the pending message without starting attempt 2.
+3. Click **Redeliver message** repeatedly. Both paths keep one $55.00 result. **Pause**, **Step** and **Reset** let you inspect the sequence.
+
+For a portable demo, run `cd web && npm ci && npm test && npm run build` with Node 24. Open `web/dist/Relay-Simulation.html` in a browser. It includes all assets. The model illustrates expected behavior. The process-kill tests below verify recovery against PostgreSQL and Redis.
+
 ## Watch crash recovery
 
 Start with one worker. Set WORK_SECONDS=10 in .env and recreate the worker. Submit a batch and wait for Running. In a separate terminal run the following:

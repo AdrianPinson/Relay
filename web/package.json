@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "test": "node --test recovery.test.mjs",
+    "build": "tsc --noEmit && vite build && node standalone.mjs",
     "dev": "vite"
   },
   "keywords": [],

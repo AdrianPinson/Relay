@@ -1,0 +1,168 @@
+.launch,
+.simtag {
+  color: var(--a);
+  background: #221e33;
+}
+.simtag,
+.scenarios,
+.actions,
+.controls,
+.explain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.simtag {
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.back {
+  margin-left: auto;
+}
+.sim .wrap {
+  max-width: 1260px;
+}
+.intro,
+.explain span,
+.events li {
+  color: var(--m);
+  line-height: 1.6;
+}
+.intro {
+  margin: 6px 0 22px;
+}
+.controls {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: linear-gradient(110deg, #241f36, #191822);
+  border: 1px solid #423758;
+  border-radius: 14px;
+  padding: 20px;
+  gap: 18px;
+}
+.scenarios {
+  background: #13121c;
+  padding: 4px;
+  border-radius: 10px;
+  gap: 2px;
+}
+.scenarios button {
+  border-color: transparent;
+  color: var(--m);
+}
+.scenarios [aria-pressed="true"] {
+  color: #efeaff;
+  background: #3d325b;
+  border-color: #5e4f87;
+}
+.explain {
+  width: 100%;
+  align-items: start;
+  flex-direction: column;
+  gap: 4px;
+}
+.explain b {
+  font-size: 16px;
+}
+.sim .current {
+  border-color: #7960ac;
+  background: #211c31;
+}
+.sim .lane h2 {
+  background: transparent;
+  position: static;
+}
+.sample {
+  padding: 16px;
+}
+.sample code {
+  font-size: 15px;
+}
+.events {
+  margin: 26px 0;
+}
+.events small {
+  font-weight: 400;
+  margin-left: auto;
+}
+.events ol {
+  padding: 0 0 0 28px;
+}
+.events li {
+  border-top: 1px solid var(--line);
+  padding: 10px 8px;
+}
+.events li::marker {
+  color: var(--a);
+  font: 13px monospace;
+}
+.events li:first-child {
+  color: var(--t);
+}
+@media (max-width: 960px) {
+  .heading {
+    flex-wrap: wrap;
+  }
+  .tools {
+    order: 3;
+    width: 100%;
+  }
+  .tools label,
+  .tools input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (max-width: 620px) {
+  .tools {
+    flex-wrap: wrap;
+  }
+  .launch {
+    order: 3;
+    justify-content: center;
+    width: 100%;
+  }
+  .controls {
+    padding: 12px;
+    gap: 12px;
+  }
+  .actions,
+  .scenarios {
+    width: 100%;
+  }
+  .actions button,
+  .scenarios button {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 4px;
+  }
+  .sim .lane:not(.current) {
+    display: none;
+  }
+  .sim .lanes {
+    grid-template-columns: 1fr;
+  }
+  .simtag {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .simtag svg {
+    display: none;
+  }
+  .sim .metrics > div {
+    font-size: 12px;
+  }
+  .sim .metrics svg {
+    display: none;
+  }
+  .sim .heading {
+    justify-content: space-between;
+  }
+  .sim .intro {
+    font-size: 13px;
+  }
+  .sim header .wrap {
+    gap: 7px;
+  }
+}

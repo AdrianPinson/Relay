@@ -1,7 +1,9 @@
+import Simulation from "./Simulation";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Layers,
+  FlaskConical,
   Plus,
   Search,
   Clock3,
@@ -63,6 +65,13 @@ const duration = (start: string, end: string | null) => {
 };
 const newKey = () => "batch-" + crypto.randomUUID();
 function App() {
+  const offline = document.documentElement.hasAttribute("data-simulation");
+  const [sim, setSim] = useState(offline || location.hash === "#simulation");
+  if (sim)
+    return <Simulation exit={offline ? undefined : () => setSim(false)} />;
+  return <LiveBoard simulate={() => setSim(true)} />;
+}
+function LiveBoard({ simulate }: { simulate: () => void }) {
   const [token, setToken] = useState(
     sessionStorage.getItem("relay") || "local-demo",
   );
@@ -253,6 +262,10 @@ function App() {
         <div className="heading">
           <h1>Queue board</h1>
           <div className="tools">
+            <button className="launch" onClick={simulate}>
+              <FlaskConical size={16} />
+              Simulation
+            </button>
             <label>
               <Search size={16} />
               <input
