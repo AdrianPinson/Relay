@@ -1,0 +1,62 @@
+name: Relay checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:test@localhost/postgres
+      REDIS_URL: redis://localhost:6379
+      RELAY_KEYS: demo:local-demo,other:local-other
+      LEASE_SECONDS: 1
+      RELAY_TEST: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: alembic upgrade head
+      - run: python -m pytest -qs
+      - run: docker compose config --quiet
+      - run: docker compose up --build -d --wait
+        env:
+          LEASE_SECONDS: 12
+      - name: Verify dashboard and built assets
+        run: |
+          python - <<'PYTHON'
+          from html.parser import HTMLParser
+          from urllib.request import urlopen
+          from urllib.parse import urljoin
+
+          base = "http://127.0.0.1:8000/"
+          class Assets(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  path = dict(attrs).get("src" if tag == "script" else "href", "")
+                  if path.startswith("/assets/"):
+                      paths.add(path)
+
+          paths = set()
+          Assets().feed(urlopen(base, timeout=5).read().decode())
+          assert any(path.endswith(".js") for path in paths)
+          for path in paths:
+              assert urlopen(urljoin(base, path), timeout=5).read()
+          PYTHON
+      - run: docker compose exec -T api python -m scripts.demo
+      - if: failure()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down -v

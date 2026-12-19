@@ -1,0 +1,62 @@
+x-runtime: &runtime
+  build: .
+  environment: &vars
+    DATABASE_URL: postgresql+psycopg://relay:${POSTGRES_PASSWORD:-relay-local}@db:5432/relay
+    REDIS_URL: redis://broker:6379/0
+    LEASE_SECONDS: ${LEASE_SECONDS:-12}
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+    broker: {condition: service_healthy}
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: relay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-relay-local}
+      POSTGRES_DB: relay
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, relay]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  broker:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, "yes"]
+    volumes: [streams:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    build: .
+    environment: *vars
+    depends_on:
+      db: {condition: service_healthy}
+    command: [alembic, upgrade, head]
+  api:
+    <<: *runtime
+    environment:
+      <<: *vars
+      RELAY_KEYS: ${RELAY_KEYS:-demo:local-demo}
+      TOKEN: ${TOKEN:-local-demo}
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  dispatch:
+    <<: *runtime
+    command: [python, -m, worker.run, dispatch]
+  worker:
+    <<: *runtime
+    command: [python, -m, worker.run, consume]
+    environment:
+      <<: *vars
+      WORK_SECONDS: ${WORK_SECONDS:-2}
+volumes:
+  pg:
+  streams:

@@ -1,0 +1,11 @@
+{
+  "commit": "8537abf93a849e8c00f9c8f5979e9f44208d5668",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "cpu": "model name\t: AMD EPYC 9V74 80-Core Processor",
+  "logical_cpus": 9,
+  "memory": "MemTotal:       10206448 kB",
+  "orders": 10,
+  "pg": "16.2",
+  "redis": "6.2.14"
+}

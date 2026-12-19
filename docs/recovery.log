@@ -1,0 +1,42 @@
+{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.305331, "job": "aa8383b8-497d-4c91-a4b0-da27de1f5614", "generation": 1}
+{"event": "committed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.3074102, "job": "aa8383b8-497d-4c91-a4b0-da27de1f5614", "generation": 1}
+{"event": "duplicate_or_ineligible", "worker": "19ae3a313536-9f92ca", "at": 1797714533.3081958, "job": "aa8383b8-497d-4c91-a4b0-da27de1f5614"}
+.{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.43426, "job": "91be31d3-218f-4001-b90a-ebe2b5c86d97", "generation": 1}
+{"event": "committed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.4366722, "job": "91be31d3-218f-4001-b90a-ebe2b5c86d97", "generation": 1}
+..{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.5380495, "job": "1e64216b-2747-41ba-9489-0b85413a6f3b", "generation": 1}
+{"event": "failed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.5404189, "job": "1e64216b-2747-41ba-9489-0b85413a6f3b", "reason": "ValueError"}
+{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.5455525, "job": "1e64216b-2747-41ba-9489-0b85413a6f3b", "generation": 2}
+{"event": "failed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.5475285, "job": "1e64216b-2747-41ba-9489-0b85413a6f3b", "reason": "ValueError"}
+{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.5514753, "job": "1e64216b-2747-41ba-9489-0b85413a6f3b", "generation": 3}
+{"event": "failed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.552756, "job": "1e64216b-2747-41ba-9489-0b85413a6f3b", "reason": "ValueError"}
+{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.5577426, "job": "02861711-31ef-444e-b4df-f0eafc5db702", "generation": 1}
+{"event": "committed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.5594583, "job": "02861711-31ef-444e-b4df-f0eafc5db702", "generation": 1}
+{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.5793777, "job": "1e64216b-2747-41ba-9489-0b85413a6f3b", "generation": 4}
+{"event": "committed", "worker": "19ae3a313536-9f92ca", "at": 1797714533.5811026, "job": "1e64216b-2747-41ba-9489-0b85413a6f3b", "generation": 4}
+.{"event": "started", "worker": "19ae3a313536-b0ad6c", "at": 1797714534.432023, "mode": "consume"}
+{"event": "duplicate_or_ineligible", "worker": "19ae3a313536-b0ad6c", "at": 1797714535.618057, "job": "b8d4763d-f53e-48df-a0ad-271439250846"}
+{"event": "claimed", "worker": "19ae3a313536-b0ad6c", "at": 1797714535.7108688, "job": "b8d4763d-f53e-48df-a0ad-271439250846", "generation": 2}
+{"event": "committed", "worker": "19ae3a313536-b0ad6c", "at": 1797714535.7133465, "job": "b8d4763d-f53e-48df-a0ad-271439250846", "generation": 2}
+{"event": "claimed", "worker": "19ae3a313536-f91856", "at": 1797714534.039576, "job": "b8d4763d-f53e-48df-a0ad-271439250846", "generation": 1}
+checkpoint
+SIGKILL before commit b8d4763d-f53e-48df-a0ad-271439250846
+verified one result, 55 cents, no pending messages
+.{"event": "started", "worker": "19ae3a313536-9d1744", "at": 1797714536.592785, "mode": "consume"}
+{"event": "duplicate_or_ineligible", "worker": "19ae3a313536-9d1744", "at": 1797714537.7062576, "job": "8bba1da9-751b-4a5e-aef3-aaba82aa955f"}
+{"event": "claimed", "worker": "19ae3a313536-c81aca", "at": 1797714536.1945474, "job": "8bba1da9-751b-4a5e-aef3-aaba82aa955f", "generation": 1}
+{"event": "committed", "worker": "19ae3a313536-c81aca", "at": 1797714536.1965585, "job": "8bba1da9-751b-4a5e-aef3-aaba82aa955f", "generation": 1}
+checkpoint
+SIGKILL after commit 8bba1da9-751b-4a5e-aef3-aaba82aa955f
+verified one result, 55 cents, no pending messages
+.{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714537.801495, "job": "7c84652a-9a60-4c83-92ab-6bcf58dba878", "generation": 1}
+{"event": "committed", "worker": "19ae3a313536-9f92ca", "at": 1797714539.4206212, "job": "7c84652a-9a60-4c83-92ab-6bcf58dba878", "generation": 1}
+.{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714539.4819033, "job": "73a52d0e-9a8b-422b-ab57-2bcadd77efab", "generation": 1}
+{"event": "failed", "worker": "19ae3a313536-9f92ca", "at": 1797714539.4839222, "job": "73a52d0e-9a8b-422b-ab57-2bcadd77efab", "reason": "ValueError"}
+{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714539.4889662, "job": "73a52d0e-9a8b-422b-ab57-2bcadd77efab", "generation": 2}
+{"event": "failed", "worker": "19ae3a313536-9f92ca", "at": 1797714539.4911356, "job": "73a52d0e-9a8b-422b-ab57-2bcadd77efab", "reason": "ValueError"}
+{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714539.497553, "job": "73a52d0e-9a8b-422b-ab57-2bcadd77efab", "generation": 3}
+{"event": "failed", "worker": "19ae3a313536-9f92ca", "at": 1797714539.499008, "job": "73a52d0e-9a8b-422b-ab57-2bcadd77efab", "reason": "ValueError"}
+{"event": "claimed", "worker": "19ae3a313536-9f92ca", "at": 1797714539.5192811, "job": "73a52d0e-9a8b-422b-ab57-2bcadd77efab", "generation": 4}
+{"event": "committed", "worker": "19ae3a313536-9f92ca", "at": 1797714539.5212376, "job": "73a52d0e-9a8b-422b-ab57-2bcadd77efab", "generation": 4}
+.
+8 passed, 1 warning in 6.89s

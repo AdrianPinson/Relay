@@ -1,0 +1,8 @@
+accepted f13cf0e3-48ad-49bf-83dd-9232a7a9936d batch-a0f9af09
+queued 0
+running 1
+running 1
+running 1
+running 1
+done 1
+Replay returned original ID. {'count': 10, 'max_cents': 1000, 'total_cents': 5500}
